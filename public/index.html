@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Library Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <canvas id="particle-canvas"></canvas>
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-logo">📚</div>
+      <h1>Library<br/>Management<br/>System</h1>
+      <p>A modern solution for managing books, members, and borrowing records seamlessly.</p>
+    </div>
+    <div class="auth-credits">
+      <p class="credits-label">Developed by</p>
+      <div class="credits-list">
+        <span>Kanishka <em>B.Tech AI&DS (2025/20797)</em></span>
+        <span>Himakshi Purbia <em>B.Tech AI&DS (2025/21345)</em></span>
+        <span>Aman Parmar <em>B.Tech AI&DS (2025/20513)</em></span>
+        <span>Arjeet Kanojiya <em>B.Tech AI&DS (2025/20869)</em></span>
+      </div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+        <button class="auth-tab" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="login-form">
+        <h2>Welcome back</h2>
+        <p class="auth-sub">Sign in to your library account</p>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="login-email" placeholder="you@example.com"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password"/>
+        </div>
+        <div id="login-error" class="error-msg"></div>
+        <button class="btn-primary" onclick="handleLogin()">Sign In</button>
+        <p class="auth-hint">Default admin: <strong>admin@library.com</strong> / <strong>admin123</strong></p>
+      </div>
+
+      <!-- Register Form -->
+      <div id="register-form" style="display:none">
+        <h2>Create account</h2>
+        <p class="auth-sub">Register as a library member</p>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="Your full name"/>
+        </div>
+        <div class="form-group">
+          <label>Member ID</label>
+          <input type="text" id="reg-member-id" placeholder="e.g. 20797"/>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="reg-email" placeholder="you@example.com"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="Choose a password"/>
+        </div>
+        <div id="register-error" class="error-msg"></div>
+        <div id="register-success" class="success-msg"></div>
+        <button class="btn-primary" onclick="handleRegister()">Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">📚</div>
+      <div>
+        <div class="sidebar-title">Library Admin</div>
+        <div class="sidebar-user" id="sidebar-username"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" onclick="showPage('issue')" data-page="issue" id="nav-issue">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Issue &amp; Return
+      </a>
+      <a class="nav-item" onclick="showPage('books')" data-page="books">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Book Management
+      </a>
+      <a class="nav-item" onclick="showPage('myaccount')" data-page="myaccount" id="nav-myaccount" style="display:none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        My Account
+      </a>
+      <a class="nav-item" onclick="showPage('members')" data-page="members" id="nav-members">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Member Management
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="dev-credits">
+        <p class="credits-label">Developed by</p>
+        <span>Kanishka <em>2025/20797</em></span>
+        <span>Himakshi Purbia <em>2025/21345</em></span>
+        <span>Aman Parmar <em>2025/20513</em></span>
+        <span>Arjeet Kanojiya <em>2025/20869</em></span>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div id="page-dashboard" class="page active"></div>
+    <div id="page-issue" class="page"></div>
+    <div id="page-books" class="page"></div>
+    <div id="page-members" class="page"></div>
+    <div id="page-myaccount" class="page"></div>
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script src="/js/app.js"></script>
+<script>
+(function() {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let mouse = { x: -1000, y: -1000 };
+  let particles = [];
+  const COUNT = 80;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function Particle() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.ox = this.x;
+    this.oy = this.y;
+    this.vx = 0;
+    this.vy = 0;
+    this.size = Math.random() * 3 + 1;
+    this.opacity = Math.random() * 0.5 + 0.15;
+  }
+
+  Particle.prototype.update = function() {
+    const dx = this.x - mouse.x;
+    const dy = this.y - mouse.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const repulse = 120;
+
+    if (dist < repulse) {
+      const force = (repulse - dist) / repulse;
+      this.vx += (dx / dist) * force * 3;
+      this.vy += (dy / dist) * force * 3;
+    }
+
+    // Spring back to origin
+    this.vx += (this.ox - this.x) * 0.04;
+    this.vy += (this.oy - this.y) * 0.04;
+
+    // Damping
+    this.vx *= 0.88;
+    this.vy *= 0.88;
+
+    this.x += this.vx;
+    this.y += this.vy;
+  };
+
+  Particle.prototype.draw = function() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 165, 80, ' + this.opacity + ')';
+    ctx.fill();
+  };
+
+  function drawLines() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 130) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = 'rgba(100, 255, 150, ' + (0.15 * (1 - dist / 130)) + ')';
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function init() {
+    resize();
+    particles = [];
+    for (let i = 0; i < COUNT; i++) particles.push(new Particle());
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawLines();
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('resize', init);
+  document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  document.addEventListener('mouseleave', () => { mouse.x = -1000; mouse.y = -1000; });
+
+  init();
+  animate();
+})();
+</script>
+
+</body>
+</html>
